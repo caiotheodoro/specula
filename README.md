@@ -1,7 +1,33 @@
-# Specula
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mark-dark.svg">
+    <img src="docs/assets/mark-light.svg" alt="" width="70" height="72" align="absmiddle">
+  </picture>
+  &nbsp;specula
+</h1>
+
+<p align="center"><strong>A seeded FDA food-label generator, a 21 CFR verifier used as the oracle, and the SFT and GRPO scripts that train against it.</strong><br>
+The fine-tune does not review labels yet. Its last recorded evaluation scored 0.000 recall: see <a href="#status">Status</a>.</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.11%2B-666660?style=flat-square&labelColor=111111" alt="Python 3.11 or newer">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-666660?style=flat-square&labelColor=111111" alt="License: Apache-2.0"></a>
+</p>
+
+<p align="center"><a href="#status"><strong>Status</strong></a> · <a href="#run">Run</a> · <a href="#targets-golden-benchmark-held-out-seed-zero-contamination">Targets</a> · <a href="#risks-honest">Risks</a></p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
+    <img src="docs/assets/hero-light.svg" alt="A row of wedges above one long line, each with its mirror image below. Three of the reflections have a slipped tip." width="880">
+  </picture>
+</p>
 
 **Fine-tune a multimodal Qwen3.8-27B (28B, Apache-2.0) on Modal/GCP free
 credits so it beats frontier models at FDA food-label compliance review.**
+
+That sentence is the goal the repo was started with. It is a target, not a
+result, and it has not been met: see [Status](#status).
 
 A label image goes in → a cited compliance report comes out
 (`PASS | FLAG` + per-violation severity, exact 21 CFR citation, correction).
@@ -13,6 +39,63 @@ seeded synthetic generator + deterministic verifier-as-oracle + RLVR, the
 recipe that already made a 1.7B LoRA beat a frontier model on financial
 reconciliation (ReconForge). Here the model is 16× bigger, multimodal, and
 trained in the cloud on free credits.
+
+## Status
+
+**0.000 severity-weighted recall** on the held-out benchmark (seed 777, n=1000,
+734 FLAG). That is the fine-tuned adapter, and it is every other model scored
+too. The rows are copied from [`docs/BENCHMARK.md`](docs/BENCHMARK.md). Commit
+`e60ff45` introduced that report under the message "Report P6 oracle eval: RLVR
+collapsed to always-PASS on seed 777."
+
+| Model | Severity-w. recall | CRITICAL recall | HIGH recall | Precision | Parse |
+|---|---|---|---|---|---|
+| **Specula (Qwen3.8-27B QLoRA + RLVR)** | 0.000 | 0.000 | 0.000 | 1.000* | 0.998 |
+| VL SFT baseline (`sft-final`, **val** n=196) | 0.000 | 0.000 | 0.000 | 1.000* | 0.786 |
+| GPT-5.6 Luna (zero-shot, vision) | 0.000 | 0.000 | 0.000 | 1.000* | 0.989 |
+
+`*` Precision is vacuous. No row emitted a violation with a valid type and
+severity id, so the denominator is empty. The report says not to treat it as skill.
+
+- **The RL stage collapsed.** The adapter answered PASS on 997 labels and FLAG
+  on 1, and 2 were unparseable. Its verdict accuracy, 0.267, is what always
+  answering PASS scores.
+- **GPT-5.6 Luna** flagged 988 labels (verdict accuracy 0.726). None of its 5239
+  violation objects used the ids in `CONTRACTS.md`, so its recall is 0.000 as
+  well. The scorer does not map free-text types onto those ids
+  (`docs/DECISIONS.md`).
+- Six other vision models were probed on 5 to 24 labels each. All score 0.000,
+  and the report calls those samples too small to rank.
+
+Not measured, not done:
+
+- No head-to-head against the models named in Targets. Qwen3.8-2.4T-A95B was not
+  in the catalog that was tried, the hosted DeepSeek v4-flash API rejects images,
+  and base Qwen3.8-27B zero-shot was not run.
+- No Targets row is met. Recall is 0.000 against targets above 0.95, parse is
+  0.998 against 100%, the precision figure is vacuous, and citation accuracy is
+  not in the report.
+- The raw eval outputs are not committed (`*.jsonl` is gitignored), so a clone
+  cannot recompute the table.
+- Work after the report has no recorded evaluation. The system prompt now lists
+  the contract ids (`4764d62`), a schema-locked SFT run finished
+  (`docs/DECISIONS.md`, 2026-08-19), and the training code now defaults to
+  Qwen2.5-VL-7B because "27B was too slow for the GPU budget" (`8405afd`).
+
+What does run: the generator, the oracle, the scorer and the contamination
+probe in `forge/`. The sections below this one were written at P0 and still
+describe the 27B plan. `docs/HANDOFF.md` has the state of each phase.
+
+## Run
+
+```sh
+cd forge && uv sync --extra dev && uv run pytest -q      # oracle + generator green
+make sync && make validate                   # exit gate
+```
+
+The first line is the light one. `forge` depends on pydantic, pillow, numpy and
+click, and its 46 tests pass. The second also syncs `model/`, which pulls torch
+and transformers.
 
 ## Why this niche
 
@@ -65,6 +148,29 @@ docs/       corpus (CFR reference), DECISIONS.md, BENCHMARK.md, HANDOFF.md,
             methodology.md, study results
 ```
 
+Not in the tree yet: ReST-EM, the HF model card, the CFR corpus and the study
+results. `cloud/` also holds AWS launchers.
+
+## Targets (golden benchmark, held-out seed, zero contamination)
+
+None of these is met today. See [Status](#status).
+
+| Metric | Target |
+|---|---|
+| Critical-violation recall (undeclared allergen, false claim, wrong serving size) | **> 98%** |
+| Overall violation precision | **> 95%** |
+| Citation exact-match accuracy | **> 95%** |
+| Parse rate (schema-valid JSON) | 100% |
+| Severity-weighted recall (weights in CONTRACTS.md) | **> 0.95** |
+
+Head-to-head vs **Qwen3.8-2.4T-A95B**, **DeepSeek v4-flash**, base
+**Qwen3.8-27B** zero-shot — same inputs, same scoring.
+
+<details>
+<summary>The plan as first written: training stack, cloud budget, phases</summary>
+
+Written before any training run. Nothing in it is a result.
+
 ## Training stack (SOTA 2026)
 
 1. **SFT cold-start** — QLoRA (4-bit NF4) on verifier-filtered traces
@@ -77,19 +183,6 @@ docs/       corpus (CFR reference), DECISIONS.md, BENCHMARK.md, HANDOFF.md,
    SFT) plus one s1-style curation pass (~1k high-difficulty traces).
 4. **Judges** — pairwise, position-swapped, temp 0, majority of 3, bootstrap
    CIs; only for residual prose, never for core verdicts.
-
-## Targets (golden benchmark, held-out seed, zero contamination)
-
-| Metric | Target |
-|---|---|
-| Critical-violation recall (undeclared allergen, false claim, wrong serving size) | **> 98%** |
-| Overall violation precision | **> 95%** |
-| Citation exact-match accuracy | **> 95%** |
-| Parse rate (schema-valid JSON) | 100% |
-| Severity-weighted recall (weights in CONTRACTS.md) | **> 0.95** |
-
-Head-to-head vs **Qwen3.8-2.4T-A95B**, **DeepSeek v4-flash**, base
-**Qwen3.8-27B** zero-shot — same inputs, same scoring.
 
 ## Cloud (free credits)
 
@@ -114,12 +207,7 @@ Head-to-head vs **Qwen3.8-2.4T-A95B**, **DeepSeek v4-flash**, base
 - **P5** self-play + judge calibration
 - **P6** full benchmark head-to-head + model card + writeup
 
-## Run
-
-```sh
-cd forge && uv sync && uv run pytest -q      # oracle + generator green
-make sync && make validate                   # exit gate
-```
+</details>
 
 ## Risks (honest)
 
@@ -129,3 +217,7 @@ make sync && make validate                   # exit gate
   packs; augment with OCR noise, rotation, glare, perspective.
 - **Legal** — review-assist only, human sign-off; the benchmark demonstrates
   capability, not a compliance guarantee.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
