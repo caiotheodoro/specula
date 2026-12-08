@@ -19,11 +19,11 @@ The fine-tune does not review labels yet. Its last recorded evaluation scored 0.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
-    <img src="docs/assets/hero-light.svg" alt="Five wedges stand on a line, on the side named label says. Each has its mirror image below the line, on the side named rule says. One upper wedge has a tip that slipped out of place, in green, named flag." width="880">
+    <img src="docs/assets/hero-light.svg" alt="Three wedges stand on a line, on the side named label says. Below the line, on the side named rule says, each has a mirror image. Two pairs mirror exactly. In the third, named sodium, the upper wedge is cut and its tip has slipped aside, in green, named flag." width="880">
   </picture>
 </p>
 
-<p align="center"><sub>Each wedge is one field printed on a food label. Its reflection is what the oracle recomputes from the regulation. Where the two differ, the label is flagged. The drawing is not data.</sub></p>
+<p align="center"><sub>Each wedge is one field printed on a food label. Its reflection is what the oracle recomputes from the regulation. Two pairs mirror exactly. The sodium pair does not, so the label is flagged. The drawing is not data.</sub></p>
 
 **Fine-tune a multimodal Qwen3.8-27B (28B, Apache-2.0) on Modal/GCP free
 credits so it beats frontier models at FDA food-label compliance review.**
