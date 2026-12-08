@@ -6,9 +6,9 @@ Speculum is Latin for mirror. One wedge is the label, the other is what the regu
 
 | Role | Light ground `#ffffff` | Dark ground `#0d1117` |
 |---|---|---|
-| Loud: the mark, the axis, the flagged field's name | `#111111` | `#fffff5` |
+| Loud: the mark, the axis, labels | `#111111` | `#fffff5` |
 | Mid: every wedge in the hero | `#b9b8ab` | `#4d5662` |
-| Muted: the names of fields that match | `#666660` | `#9a9a90` |
+| Muted: the second label | `#666660` | `#9a9a90` |
 | Green (the slipped tip only) | `#0c7d5c` (5.12:1) | `#3fcf9a` (9.56:1) |
 
 Flat fills only, no background. Green marks a mismatch and nothing else.
@@ -25,9 +25,9 @@ The axis is the gap between the wedges, 6 wide. It is not drawn. The mark carrie
 
 ## Hero
 
-`docs/assets/hero-light.svg`, `hero-dark.svg`. An 880 x 320 box. The two files share every path and differ only in tone; the axis is 3 thick in light and 2.7 in dark. The axis is drawn: one line across the middle, from x = 83 to x = 797, so the drawing keeps the same margin on both sides. Three wedges of the mark's proportion (3 wide to 7 tall), 104, 124 and 114 high, stand on it. A wedge's height stands for the value printed on the label; its mirror image below the line, in the same tone, is the value the rule recomputes. A pair that agrees is an exact mirror. The third wedge above the line carries the mark's fault: the same cut, the same gap, the tip moved sideways, in green. Its reflection stays whole.
+`docs/assets/hero-light.svg`, `hero-dark.svg`. An 880 x 320 box. The two files share every path and differ only in tone. Here the axis is drawn: one line 3 thick across the middle, from x = 40 to x = 840. Three wedges of the mark's proportion (3 wide to 7 tall), 112, 92 and 124 high, stand above it on a pitch of 200. Each has its mirror image below it in the same tone, so a pair that agrees is an exact mirror. The third wedge above the line carries the mark's fault: the same cut, the same gap, the tip moved sideways, in green. Its reflection stays whole.
 
-Three labels in outlined Satoshi Medium, size 28, on one baseline just above the axis, each 14 to the right of its wedge: "serving size", "calories", "sodium". They are lines the generator prints on its Nutrition Facts panel (`Serving Size`, `Calories`, `Sodium (mg)` in `forge/src/specula_forge/generate.py`) and the oracle checks. The pairs are spaced so 52 separates each name from the next wedge.
+Four labels in outlined Satoshi Medium, size 28: "label says" above the axis and "rule says" below it, both on the axis's left edge; "sodium" on the same baseline as "label says", beside the faulty wedge; "flag" above it, beside the green tip. Sodium is a line the generator prints on its Nutrition Facts panel and the oracle recomputes.
 
 The heights are not data.
 

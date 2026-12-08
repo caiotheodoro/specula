@@ -19,11 +19,11 @@ The fine-tune does not review labels yet. Its last recorded evaluation scored 0.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
-    <img src="docs/assets/hero-light.svg" alt="Three wedges stand on a line, each named for a line printed on a food label: serving size, calories, sodium. Below the line each has a mirror image of the same height. Serving size and calories mirror exactly. The sodium wedge is cut and its tip has slipped aside, in green." width="880">
+    <img src="docs/assets/hero-light.svg" alt="Three wedges stand on a line, on the side named label says. Below the line, on the side named rule says, each has a mirror image. Two pairs mirror exactly. In the third, named sodium, the upper wedge is cut and its tip has slipped aside, in green, named flag." width="880">
   </picture>
 </p>
 
-<p align="center"><sub>Above the line, a value printed on a food label; below it, the value the oracle recomputes from the regulation. A match is an exact mirror. Sodium does not match, so the label is flagged. The heights are not data.</sub></p>
+<p align="center"><sub>Each wedge is one field printed on a food label. Its reflection is what the oracle recomputes from the regulation. Two pairs mirror exactly. The sodium pair does not, so the label is flagged. The drawing is not data.</sub></p>
 
 **Fine-tune a multimodal Qwen3.8-27B (28B, Apache-2.0) on Modal/GCP free
 credits so it beats frontier models at FDA food-label compliance review.**
